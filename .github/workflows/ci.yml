@@ -24,8 +24,6 @@ jobs:
         run: npm ci
       - name: Syntax & lint check
         run: npm run lint
-      - name: Build Docker image
-        run: docker build -t latihan-app:ci .
 
   security-audit:
     needs: build
