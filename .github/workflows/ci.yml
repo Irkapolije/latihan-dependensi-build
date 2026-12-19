@@ -1,0 +1,43 @@
+name: CI Dependency & Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: "npm"
+      - name: Install dependencies (lockfile)
+        run: npm ci
+      - name: Syntax & lint check
+        run: npm run lint
+      - name: Build Docker image
+        run: docker build -t latihan-app:ci .
+
+  security-audit:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: "npm"
+      - name: Install dependencies (lockfile)
+        run: npm ci
+      - name: Audit dependencies
+        run: npm audit --audit-level=high
